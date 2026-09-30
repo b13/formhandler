@@ -5,6 +5,7 @@ namespace Typoheads\Formhandler\Controller;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Typoheads\Formhandler\Component\AbstractClass;
 use Typoheads\Formhandler\Component\AbstractComponent;
@@ -581,7 +582,10 @@ class FormController extends AbstractClass
                                         $tmp['uploaded_path'] = $uploadPath;
                                         $tmp['uploaded_folder'] = $uploadFolder;
 
-                                        $uploadedUrl = rtrim(GeneralUtility::getIndpEnv('TYPO3_SITE_URL'), '/');
+                                        /** @var Site $site */
+                                        $site = $this->request->getAttribute('site');
+                                        $uploadedUrl = (string)$site->getBase()->withPath('');
+
                                         $uploadedUrl .= '/' . trim($uploadFolder, '/') . '/';
                                         $uploadedUrl .= trim($uploadedFileName, '/');
 

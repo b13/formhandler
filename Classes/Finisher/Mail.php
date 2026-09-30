@@ -2,6 +2,7 @@
 
 namespace Typoheads\Formhandler\Finisher;
 
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Service\MarkerBasedTemplateService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Typoheads\Formhandler\Component\ComponentProcessResult;
@@ -435,6 +436,7 @@ class Mail extends AbstractFinisher
         }
         $parsed = [];
         $sessionFiles = $this->globals->getSession()->get('files');
+        $webPath = Environment::getPublicPath();
         foreach ($files as $idx => $file) {
             if (isset($sessionFiles[$file])) {
                 foreach ($sessionFiles[$file] as $subIdx => $uploadedFile) {
@@ -442,8 +444,8 @@ class Mail extends AbstractFinisher
                 }
             } elseif (file_exists($file)) {
                 array_push($parsed, $file);
-            } elseif (file_exists(GeneralUtility::getIndpEnv('TYPO3_DOCUMENT_ROOT') . '/' . $file)) {
-                array_push($parsed, GeneralUtility::getIndpEnv('TYPO3_DOCUMENT_ROOT') . '/' . $file);
+            } elseif (file_exists($webPath . '/' . $file)) {
+                array_push($parsed, $webPath . '/' . $file);
             }
         }
         return $parsed;

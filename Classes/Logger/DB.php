@@ -3,6 +3,7 @@
 namespace Typoheads\Formhandler\Logger;
 
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Frontend\Page\PageInformation;
@@ -36,7 +37,11 @@ class DB extends AbstractComponent
         $table = 'tx_formhandler_log';
 
         $doDisableIPlog = $this->utilityFuncs->getSingle($this->settings, 'disableIPlog');
-        $fields['ip'] = GeneralUtility::getIndpEnv('REMOTE_ADDR');
+        $fields = [];
+        $normalizedParams = $this->request->getAttribute('normalizedParams');
+        if ($normalizedParams instanceof NormalizedParams) {
+            $fields['ip'] = $normalizedParams->getRemoteAddress();
+        }
         if ((int)$doDisableIPlog === 1) {
             unset($fields['ip']);
         }

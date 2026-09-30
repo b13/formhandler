@@ -2,6 +2,7 @@
 
 namespace Typoheads\Formhandler\View;
 
+use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Service\MarkerBasedTemplateService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\HttpUtility;
@@ -526,7 +527,12 @@ class FormView extends AbstractClass
             $markers['###auth_code###'] = htmlspecialchars($this->gp['generated_authCode']);
         }
 
-        $markers['###ip###'] = GeneralUtility::getIndpEnv('REMOTE_ADDR');
+        $normalizedParams = $this->request->getAttribute('normalizedParams');
+        if ($normalizedParams instanceof NormalizedParams) {
+            $markers['###ip###'] = $normalizedParams->getRemoteAddress();
+        } else {
+            $markers['###ip###'] = '';
+        }
         $markers['###IP###'] = $markers['###ip###'];
         $markers['###submission_date###'] = date('d.m.Y H:i:s', time());
         $markers['###pid###'] = $pageInformation->getId();
@@ -970,7 +976,8 @@ class FormView extends AbstractClass
             $markers['###ERROR_' . strtoupper($field) . '###'] = $errorMessage;
             $errorMessage = $clearErrorMessage;
             if ($this->settings['addErrorAnchors'] ?? false) {
-                $baseUrl = GeneralUtility::getIndpEnv('REQUEST_URI');
+
+                $baseUrl = (string)$this->request->getUri()->withFragment('');
                 $errorMessage = '<a href="' . $baseUrl . '#' . $field . '-' . $this->globals->getRandomID() . '">' . $errorMessage . '</a>';
             }
 

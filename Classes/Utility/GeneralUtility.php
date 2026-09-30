@@ -70,9 +70,7 @@ class GeneralUtility implements SingletonInterface
      */
     public static function getTYPO3Root()
     {
-        $path = \TYPO3\CMS\Core\Utility\GeneralUtility::getIndpEnv('SCRIPT_FILENAME');
-        $path = str_replace('/index.php', '', $path);
-        return $path;
+        return Environment::getPublicPath() . '/';
     }
 
     /**
@@ -234,9 +232,6 @@ class GeneralUtility implements SingletonInterface
                     }
                 }
             }
-        }
-        foreach ($langFiles as $idx => &$langFile) {
-            $langFile = self::convertToRelativePath($langFile);
         }
         return $langFiles;
     }
@@ -478,30 +473,6 @@ class GeneralUtility implements SingletonInterface
             $result .= $charPool[mt_rand(0, strlen($charPool) - 1)];
         }
         return sha1(md5(sha1($result)));
-    }
-
-    /**
-     * Converts an absolute path into a relative path from TYPO3 root directory.
-     *
-     * Example:
-     *
-     * IN : C:/xampp/htdocs/typo3/fileadmin/file.html
-     * OUT : fileadmin/file.html
-     *
-     * @param string $template The template code
-     * @param string $langFile The path to the language file
-     * @return array The filled language markers
-     */
-    public static function convertToRelativePath($absPath)
-    {
-
-        //C:/xampp/htdocs/typo3/index.php
-        $scriptPath = \TYPO3\CMS\Core\Utility\GeneralUtility::getIndpEnv('SCRIPT_FILENAME');
-
-        //C:/xampp/htdocs/typo3/
-        $rootPath = str_replace('index.php', '', $scriptPath);
-
-        return str_replace($rootPath, '', $absPath);
     }
 
     /**

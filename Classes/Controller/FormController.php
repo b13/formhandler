@@ -5,7 +5,6 @@ namespace Typoheads\Formhandler\Controller;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Core\Http\ResponseFactory;
 use TYPO3\CMS\Core\Http\StreamFactory;
-use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use Typoheads\Formhandler\Component\AbstractClass;
 use Typoheads\Formhandler\Component\AbstractComponent;
@@ -464,11 +463,7 @@ class FormController extends AbstractClass
                 foreach ($sessionFiles as $field => $files) {
                     if (!strcmp($field, $fieldname)) {
 
-                        //get upload folder
-                        $uploadFolder = $this->utilityFuncs->getTempUploadFolder($field);
-
-                        //build absolute path to upload folder
-                        $uploadPath = $this->utilityFuncs->getTYPO3Root() . $uploadFolder;
+                        $uploadPath = $this->utilityFuncs->getUploadFolder();
                         $found = false;
                         foreach ($files as $key => $fileInfo) {
                             if (!strcmp($fileInfo['uploaded_name'], $filename)) {
@@ -529,11 +524,7 @@ class FormController extends AbstractClass
 
                         if (!isset($this->errors[$field])) {
 
-                            //get upload folder
-                            $uploadFolder = $this->utilityFuncs->getTempUploadFolder($field);
-
-                            //build absolute path to upload folder
-                            $uploadPath = $this->utilityFuncs->getTYPO3Root() . $uploadFolder;
+                            $uploadPath = $this->utilityFuncs->getUploadFolder();
 
                             if (!file_exists($uploadPath)) {
                                 return;
@@ -580,16 +571,6 @@ class FormController extends AbstractClass
                                         $tmp['name'] = $name;
                                         $tmp['uploaded_name'] = $uploadedFileName;
                                         $tmp['uploaded_path'] = $uploadPath;
-                                        $tmp['uploaded_folder'] = $uploadFolder;
-
-                                        /** @var Site $site */
-                                        $site = $this->request->getAttribute('site');
-                                        $uploadedUrl = (string)$site->getBase()->withPath('');
-
-                                        $uploadedUrl .= '/' . trim($uploadFolder, '/') . '/';
-                                        $uploadedUrl .= trim($uploadedFileName, '/');
-
-                                        $tmp['uploaded_url'] = $uploadedUrl;
                                         $tmp['size'] = $files['size'][$field][$idx];
                                         if (is_array($files['type'][$field][$idx])) {
                                             $tmp['type'] = $files['type'][$field][$idx];

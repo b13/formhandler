@@ -581,72 +581,18 @@ class GeneralUtility implements SingletonInterface
     }
 
     /**
-     * Searches for upload folder settings in TypoScript setup.
-     * If no settings is found, the default upload folder is set.
+     * Returns the absolute path of the upload folder, with trailing slash.
      *
-     * Here is an example:
-     * <code>
-     * plugin.Tx_Formhandler.settings.files.tmpUploadFolder = uploads/formhandler/tmp
-     * </code>
-     *
-     * The default upload folder is: '/uploads/formhandler/tmp/'
-     *
-     * @return string
+     * Uploaded files are stored below the TYPO3 var path, so they are never publicly accessible.
+     * The folder is intentionally not configurable.
      */
-    public static function getTempUploadFolder($fieldName = '')
+    public static function getUploadFolder(): string
     {
-
-        //set default upload folder
-        $uploadFolder = '/uploads/formhandler/tmp/';
-
-        //if temp upload folder set in TypoScript, take that setting
-        $settings = Globals::getSession()->get('settings');
-        if (strlen($fieldName) > 0 && isset($settings['files.']['uploadFolder.']) && isset($settings['files.']['uploadFolder.'][$fieldName])) {
-            $uploadFolder = self::getSingle($settings['files.']['uploadFolder.'], $fieldName);
-        } elseif (isset($settings['files.']['uploadFolder.']) && isset($settings['files.']['uploadFolder.']['default'])) {
-            $uploadFolder = self::getSingle($settings['files.']['uploadFolder.'], 'default');
-        } elseif (isset($settings['files.']['uploadFolder'])) {
-            $uploadFolder = self::getSingle($settings['files.'], 'uploadFolder');
-        }
-
-        $uploadFolder = self::sanitizePath($uploadFolder);
-
-        //if the set directory doesn't exist, print a message and try to create
-        if (!is_dir(self::getTYPO3Root() . $uploadFolder)) {
-            \TYPO3\CMS\Core\Utility\GeneralUtility::mkdir_deep(self::getTYPO3Root() . '/' . $uploadFolder);
+        $uploadFolder = Environment::getVarPath() . '/formhandler/';
+        if (!is_dir($uploadFolder)) {
+            \TYPO3\CMS\Core\Utility\GeneralUtility::mkdir_deep($uploadFolder);
         }
         return $uploadFolder;
-    }
-
-    /**
-     * Searches for upload folders set in TypoScript setup.
-     * Returns all upload folders as array.
-     *
-     * @return array
-     */
-    public static function getAllTempUploadFolders()
-    {
-        $uploadFolders = [];
-
-        //set default upload folder
-        $defaultUploadFolder = '/uploads/formhandler/tmp/';
-
-        //if temp upload folder set in TypoScript, take that setting
-        $settings = Globals::getSession()->get('settings');
-
-        if (is_array($settings['files.']['uploadFolder.'])) {
-            foreach ($settings['files.']['uploadFolder.'] as $fieldName => $folderSettings) {
-                $uploadFolders[] = self::sanitizePath(self::getSingle($settings['files.']['uploadFolder.'], $fieldName));
-            }
-        } elseif ($settings['files.']['uploadFolder']) {
-            $defaultUploadFolder = self::sanitizePath(self::getSingle($settings['files.'], 'uploadFolder'));
-        }
-
-        //If no special upload folder for a field was set, add the default upload folder
-        if (count($uploadFolders) === 0) {
-            $uploadFolders[] = $defaultUploadFolder;
-        }
-        return $uploadFolders;
     }
 
     /**

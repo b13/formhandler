@@ -771,50 +771,15 @@ class FormView extends AbstractClass
                 $markers['###' . $field . '_uploadedFiles###'] = '';
                 foreach ($files as $idx => $fileInfo) {
                     $filename = $fileInfo['name'];
-                    $thumb = '';
-                    if (isset($settings['singleFileMarkerTemplate.']['showThumbnails']) && ((int)($settings['singleFileMarkerTemplate.']['showThumbnails']) === 1 || (int)($settings['singleFileMarkerTemplate.']['showThumbnails']) === 2)) {
-                        $imgConf['image.'] = $settings['singleFileMarkerTemplate.']['image.'];
-                        $thumb = $this->getThumbnail($imgConf, $fileInfo);
-                    }
-                    $text = (string)$this->utilityFuncs->getSingle($settings['files.'], 'customRemovalText');
-                    if (strlen($text) === 0) {
-                        $text = 'X';
-                    }
-                    $link = '';
+
                     $stdWrappedFilename = $this->utilityFuncs->wrap($filename, $this->settings['singleFileMarkerTemplate.'] ?? '', 'filenameWrap');
+                    $markers['###' . $field . '_uploadedFiles###'] .= $this->utilityFuncs->wrap($stdWrappedFilename, $settings['singleFileMarkerTemplate.'] ?? '', 'singleWrap');
 
-                    $wrappedFilename = $this->utilityFuncs->wrap($stdWrappedFilename . $link, $settings['singleFileMarkerTemplate.'] ?? '', 'singleWrap');
-                    $wrappedThumb = $this->utilityFuncs->wrap($thumb . $link, $settings['singleFileMarkerTemplate.'] ?? '', 'singleWrap');
-                    $wrappedThumbFilename = $this->utilityFuncs->wrap($thumb . ' ' . $stdWrappedFilename . $link, $settings['singleFileMarkerTemplate.'] ?? '', 'singleWrap');
-                    if (isset($settings['singleFileMarkerTemplate.']['showThumbnails']) && (int)($settings['singleFileMarkerTemplate.']['showThumbnails']) === 1) {
-                        $markers['###' . $field . '_uploadedFiles###'] .= $wrappedThumb;
-                    } elseif (isset($settings['singleFileMarkerTemplate.']['showThumbnails']) && (int)($settings['singleFileMarkerTemplate.']['showThumbnails']) === 2) {
-                        $markers['###' . $field . '_uploadedFiles###'] .= $wrappedThumbFilename;
-                    } else {
-                        $markers['###' . $field . '_uploadedFiles###'] .= $wrappedFilename;
-                    }
-                    if (isset($settings['totalFilesMarkerTemplate.']['showThumbnails']) && ((int)($settings['totalFilesMarkerTemplate.']['showThumbnails']) === 1 || (int)($settings['totalFilesMarkerTemplate.']['showThumbnails']) === 2)) {
-                        $imgConf['image.'] = $settings['totalFilesMarkerTemplate.']['image.'] ?? null;
-                        if (!isset($imgConf['image.'])) {
-                            $imgConf['image.'] = $settings['singleFileMarkerTemplate.']['image.'] ?? null;
-                        }
-                        $thumb = $this->getThumbnail($imgConf, $fileInfo);
-                    }
                     $stdWrappedFilename = $this->utilityFuncs->wrap($filename, $this->settings['totalFilesMarkerTemplate.'] ?? '', 'filenameWrap');
-
-                    $wrappedFilename = $this->utilityFuncs->wrap($stdWrappedFilename . $link, $settings['totalFilesMarkerTemplate.'] ?? '', 'singleWrap');
-                    $wrappedThumb = $this->utilityFuncs->wrap($thumb . $link, $settings['totalFilesMarkerTemplate.'] ?? '', 'singleWrap');
-                    $wrappedThumbFilename = $this->utilityFuncs->wrap($thumb . ' ' . $stdWrappedFilename . $link, $settings['totalFilesMarkerTemplate.'] ?? '', 'singleWrap');
                     if (!isset($markers['###total_uploadedFiles###'])) {
                         $markers['###total_uploadedFiles###'] = '';
                     }
-                    if (isset($settings['totalFilesMarkerTemplate.']['showThumbnails']) && (int)($settings['totalFilesMarkerTemplate.']['showThumbnails']) === 1) {
-                        $markers['###total_uploadedFiles###'] .= $wrappedThumb;
-                    } elseif (isset($settings['totalFilesMarkerTemplate.']['showThumbnails']) && (int)($settings['totalFilesMarkerTemplate.']['showThumbnails']) === 2) {
-                        $markers['###total_uploadedFiles###'] .= $wrappedThumbFilename;
-                    } else {
-                        $markers['###total_uploadedFiles###'] .= $wrappedFilename;
-                    }
+                    $markers['###total_uploadedFiles###'] .= $this->utilityFuncs->wrap($stdWrappedFilename, $settings['totalFilesMarkerTemplate.'] ?? '', 'singleWrap');
                 }
                 $markers['###' . $field . '_uploadedFiles###'] = $this->utilityFuncs->wrap($markers['###' . $field . '_uploadedFiles###'], $settings['singleFileMarkerTemplate.'] ?? '', 'totalWrap');
                 $markers['###' . $field . '_uploadedFiles###'] = '<div id="Tx_Formhandler_UploadedFiles_' . $field . '">' . $markers['###' . $field . '_uploadedFiles###'] . '</div>';
@@ -830,27 +795,6 @@ class FormView extends AbstractClass
         }
         $markers['###required###'] = $requiredSign;
         $markers['###REQUIRED###'] = $markers['###required###'];
-    }
-
-    protected function getThumbnail(&$imgConf, &$fileInfo)
-    {
-        $filename = $fileInfo['name'];
-        $imgConf['image'] = 'IMAGE';
-        if (!$imgConf['image.']['altText']) {
-            $imgConf['image.']['altText'] = $filename;
-        }
-        if (!$imgConf['image.']['titleText']) {
-            $imgConf['image.']['titleText'] = $filename;
-        }
-        $relPath = substr(($fileInfo['uploaded_folder'] . $fileInfo['uploaded_name']), 1);
-
-        $imgConf['image.']['file'] = $relPath;
-        if (!$imgConf['image.']['file.']['width'] && !$imgConf['image.']['file.']['height']) {
-            $imgConf['image.']['file.']['width'] = '100m';
-            $imgConf['image.']['file.']['height'] = '100m';
-        }
-        $thumb = $this->cObj->cObjGetSingle('IMAGE', $imgConf['image.']);
-        return $thumb;
     }
 
     /**

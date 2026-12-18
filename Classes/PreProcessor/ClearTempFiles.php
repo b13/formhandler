@@ -48,8 +48,8 @@ class ClearTempFiles extends AbstractPreProcessor
     }
 
     /**
-     * Deletes all files older than a specific time in a temporary upload folder.
-     * Settings for the threshold time and the folder are made in TypoScript.
+     * Deletes all files older than a specific time in the upload folder.
+     * The threshold time is set in TypoScript.
      *
      * @param int $olderThanValue Delete files older than this value.
      * @param string $olderThanUnit The unit for $olderThan. May be seconds|minutes|hours|days
@@ -60,33 +60,26 @@ class ClearTempFiles extends AbstractPreProcessor
             return;
         }
 
-        $uploadFolders = $this->utilityFuncs->getAllTempUploadFolders();
+        $path = $this->utilityFuncs->getUploadFolder();
 
-        foreach ($uploadFolders as $uploadFolder) {
+        //read files in directory
+        $tmpFiles = GeneralUtility::getFilesInDir($path);
 
-            //build absolute path to upload folder
-            $path = $this->utilityFuncs->getDocumentRoot() . $uploadFolder;
-            $path = $this->utilityFuncs->sanitizePath($path);
+        //calculate threshold timestamp
+        $threshold = $this->utilityFuncs->getTimestamp($olderThanValue, $olderThanUnit);
 
-            //read files in directory
-            $tmpFiles = GeneralUtility::getFilesInDir($path);
+        //for all files in upload folder
+        foreach ($tmpFiles as $idx => $file) {
 
-            //calculate threshold timestamp
-            $threshold = $this->utilityFuncs->getTimestamp($olderThanValue, $olderThanUnit);
+            //if creation timestamp is lower than threshold timestamp
+            //delete the file
+            $creationTime = filemtime($path . $file);
 
-            //for all files in temp upload folder
-            foreach ($tmpFiles as $idx => $file) {
+            //fix for different timezones
+            $creationTime += date('O') / 100 * 60;
 
-                //if creation timestamp is lower than threshold timestamp
-                //delete the file
-                $creationTime = filemtime($path . $file);
-
-                //fix for different timezones
-                $creationTime += date('O') / 100 * 60;
-
-                if ($creationTime < $threshold) {
-                    unlink($path . $file);
-                }
+            if ($creationTime < $threshold) {
+                unlink($path . $file);
             }
         }
     }

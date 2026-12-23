@@ -684,28 +684,30 @@ class GeneralUtility implements SingletonInterface
         $replace = ['_'];
         $separator = ',';
 
-        $usePregReplace = self::getSingle($settings['files.'], 'usePregReplace');
+        $filesSettings = $settings['files.'] ?? [];
+
+        $usePregReplace = self::getSingle($filesSettings, 'usePregReplace');
         if ((int)$usePregReplace === 1) {
             $search = ['/ /', '/%20/'];
         }
 
         //The settings "search" and "replace" are comma separated lists
-        if (isset($settings['files.']['search'])) {
-            $search = self::getSingle($settings['files.'], 'search');
-            if ($settings['files.']['search.']['separator']) {
-                $separator = self::getSingle($settings['files.']['search.'], 'separator');
+        if (isset($filesSettings['search'])) {
+            $search = self::getSingle($filesSettings, 'search');
+            if ($filesSettings['search.']['separator'] ?? false) {
+                $separator = self::getSingle($filesSettings['search.'], 'separator');
             }
             $search = explode($separator, $search);
         }
-        if (isset($settings['files.']['replace'])) {
-            $replace = self::getSingle($settings['files.'], 'replace');
-            if ($settings['files.']['replace.']['separator']) {
-                $separator = self::getSingle($settings['files.']['replace.'], 'separator');
+        if (isset($filesSettings['replace'])) {
+            $replace = self::getSingle($filesSettings, 'replace');
+            if ($filesSettings['replace.']['separator'] ?? false) {
+                $separator = self::getSingle($filesSettings['replace.'], 'separator');
             }
             $replace = explode($separator, $replace);
         }
 
-        $usePregReplace = self::getSingle($settings['files.'], 'usePregReplace');
+        $usePregReplace = self::getSingle($filesSettings, 'usePregReplace');
         if ((int)$usePregReplace === 1) {
             $fileName = preg_replace($search, $replace, $fileName);
         } else {

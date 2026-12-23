@@ -503,7 +503,7 @@ class FormController extends AbstractClass
         $tempFiles = $sessionFiles;
 
         if (!empty($_FILES)) {
-            $uploadedFilesWithSameNameAction = $this->utilityFuncs->getSingle($this->settings['files.'], 'uploadedFilesWithSameName');
+            $uploadedFilesWithSameNameAction = $this->utilityFuncs->getSingle($this->settings['files.'] ?? [], 'uploadedFilesWithSameName');
             if (!$uploadedFilesWithSameNameAction) {
                 $uploadedFilesWithSameNameAction = 'ignore';
             }

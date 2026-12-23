@@ -36,7 +36,7 @@ class FileMaxCount extends AbstractErrorCheck
         $lastStep = (int)($this->globals->getSession()->get('lastStep'));
         $maxCount = (int)($this->utilityFuncs->getSingle($this->settings['params'], 'maxCount'));
 
-        $uploadedFilesWithSameNameAction = $this->utilityFuncs->getSingle($settings['files.'], 'uploadedFilesWithSameName');
+        $uploadedFilesWithSameNameAction = $this->utilityFuncs->getSingle($settings['files.'] ?? [], 'uploadedFilesWithSameName');
         if (!$uploadedFilesWithSameNameAction) {
             $uploadedFilesWithSameNameAction = 'ignore';
         }
@@ -76,10 +76,10 @@ class FileMaxCount extends AbstractErrorCheck
                 $files[$this->formFieldName] = [];
             }
             foreach ($_FILES as $idx => $info) {
-                if (!is_array($info['name'][$this->formFieldName])) {
-                    $info['name'][$this->formFieldName] = [$info['name'][$this->formFieldName]];
+                if (!is_array($info['name'][$this->formFieldName] ?? null)) {
+                    $info['name'][$this->formFieldName] = [$info['name'][$this->formFieldName] ?? ''];
                 }
-                if (strlen($info['name'][$this->formFieldName][0]) > 0 && count($info['name'][$this->formFieldName]) + count($files[$this->formFieldName]) > $maxCount) {
+                if (strlen($info['name'][$this->formFieldName][0] ?? '') > 0 && count($info['name'][$this->formFieldName]) + count($files[$this->formFieldName]) > $maxCount) {
                     $checkFailed = $this->getCheckFailed();
                 }
             }

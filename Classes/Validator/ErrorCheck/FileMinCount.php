@@ -34,12 +34,12 @@ class FileMinCount extends AbstractErrorCheck
         $currentStep = $this->globals->getSession()->get('currentStep');
         $lastStep = $this->globals->getSession()->get('lastStep');
         $minCount = $this->utilityFuncs->getSingle($this->settings['params'], 'minCount');
-        if (is_array($files[$this->formFieldName]) &&
+        if (is_array($files[$this->formFieldName] ?? null) &&
             $currentStep > $lastStep
         ) {
             foreach ($_FILES as $idx => $info) {
-                if (!is_array($info['name'][$this->formFieldName])) {
-                    $info['name'][$this->formFieldName] = [$info['name'][$this->formFieldName]];
+                if (!is_array($info['name'][$this->formFieldName] ?? null)) {
+                    $info['name'][$this->formFieldName] = [$info['name'][$this->formFieldName] ?? ''];
                 }
                 if (empty($info['name'][$this->formFieldName][0])) {
                     $info['name'][$this->formFieldName] = [];

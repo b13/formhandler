@@ -491,19 +491,6 @@ class FormView extends AbstractClass
 			';
         }
 
-        if (isset($this->settings['session.']) && is_array($this->settings['session.'])
-            && (int)($this->utilityFuncs->getSingle($this->settings['session.']['config.'] ?? null, 'disableCookies')) === 1
-            && (int)(ini_get('session.use_trans_sid')) === 0
-        ) {
-
-            /*
-             * User currently does not have a session cookie and php is not configured to
-             * automatically add session info to forms and links
-             */
-            $markers['###HIDDEN_FIELDS###'] .= '
-				<input type="hidden" name="' . session_name() . '" value="' . session_id() . '" />
-			';
-        }
         $currentStepFromSession = $this->globals->getSession()->get('currentStep');
         $hiddenActionFieldName = 'step-';
         $prefix = $this->globals->getFormValuesPrefix();

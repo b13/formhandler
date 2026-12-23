@@ -21,32 +21,7 @@ use Typoheads\Formhandler\Component\AbstractClass;
  */
 abstract class AbstractSession extends AbstractClass
 {
-    /**
-     * An indicator if a session was already started
-     *
-     * @var bool
-     */
-    protected $started = false;
-
     protected array $gp = [];
-
-    /**
-     * Starts a new session
-     */
-    public function start(): void
-    {
-        if ((int)($this->utilityFuncs->getSingle($this->settings, 'disableCookies')) === 1) {
-            ini_set('session.use_only_cookies', 'off');
-            ini_set('session.use_cookies', '0');
-        }
-        if (!$this->started) {
-            $current_session_id = session_id();
-            if (empty($current_session_id)) {
-                session_start();
-            }
-            $this->started = true;
-        }
-    }
 
     /**
      * Sets a key

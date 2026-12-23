@@ -724,14 +724,13 @@ class FormController extends AbstractClass
         }
         $this->globals->setRandomID($randomID);
 
-        $sessionClass = $this->utilityFuncs->getPreparedClassName($this->settings['session.'] ?? null, 'Session\PHP');
+        $sessionClass = $this->utilityFuncs->getPreparedClassName($this->settings['session.'] ?? null, 'Session\FrontendUser');
         $session = $this->componentManager->getComponent($sessionClass);
         $sessionConfig = [];
         if (isset($this->settings['session.']) && isset($this->settings['session.']['config.'])) {
             $sessionConfig = $this->settings['session.']['config.'];
         }
         $session->init($this->gp, $sessionConfig);
-        $session->start();
         $this->globals->setSession($session);
 
         $currentStepFromSession = $this->globals->getSession()->get('currentStep');
